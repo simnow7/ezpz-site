@@ -1,0 +1,41 @@
+name: Daily Blog RSS Sync
+
+on:
+  schedule:
+    # 매일 00:30 KST (= 15:30 UTC)
+    - cron: "30 15 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Sync RSS
+        run: python scripts/sync_rss.py
+
+      - name: Commit & push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet -- data/posts.json; then
+            echo "변경 없음 — push 생략"
+          else
+            git add data/posts.json
+            git commit -m "chore: 블로그 RSS 동기화 (자동)"
+            git push
+            echo "push 완료 — Cloudflare Pages 자동 재배포 트리거"
+          fi
