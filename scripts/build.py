@@ -19,17 +19,31 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 ROOT = Path(__file__).resolve().parent.parent
 SITE_YAML = ROOT / "site.yaml"
 POSTS_JSON = ROOT / "data" / "posts.json"
+HOME_YAML = ROOT / "content" / "home.yaml"
 TEMPLATES = ROOT / "templates"
 STATIC = ROOT / "static"
 DIST = ROOT / "dist"
 
-# 홈 디자인 팔레트(도서관 그린·슬레이트·머스터드)에 맞춘 차분한 책등 색
-CATEGORY_COLORS = ["#1f3b33", "#3f5d73", "#c29b2c", "#5b7a5f", "#7a5c3e", "#4f6470", "#8c7a3a"]
+# 로고 팔레트(EZ 그린·PZ 블루·네이비·책 테두리 회색)에서 뽑은 카테고리 색
+CATEGORY_COLORS = ["#84b690", "#75abd9", "#1b3050", "#3c7550", "#2c6496", "#5d6878", "#a2a3a8"]
 
 
 def load_site() -> dict:
     with open(SITE_YAML, encoding="utf-8") as f:
         return yaml.safe_load(f)
+
+
+def load_home() -> dict:
+    """홈 화면 문구 (content/home.yaml). 없으면 빈 dict."""
+    if HOME_YAML.exists():
+        with open(HOME_YAML, encoding="utf-8") as f:
+            return yaml.safe_load(f) or {}
+    return {}
+
+
+def fill(text: str, values: dict) -> str:
+    """{class_size} 같은 자리표시자를 site.yaml 값으로 채운다. 모르는 키는 그대로 둔다."""
+    return re.sub(r"\{(\w+)\}", lambda m: str(values.get(m.group(1), m.group(0))), text or "")
 
 
 def load_posts() -> list[dict]:
@@ -57,7 +71,7 @@ def category_image(category: str, color: str) -> str:
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" '
         f'viewBox="0 0 640 360" role="img" aria-label="{name}">'
-        f'<rect width="640" height="360" fill="#f1f2ee"/>'
+        f'<rect width="640" height="360" fill="#f5f7fa"/>'
         f'<rect x="0" y="0" width="56" height="360" fill="{color}"/>'
         f'<rect x="56" y="0" width="6" height="360" fill="#000" fill-opacity=".08"/>'
         f'<rect x="96" y="300" width="504" height="2" fill="{color}" fill-opacity=".35"/>'
@@ -106,13 +120,38 @@ def main() -> int:
         cats.setdefault(c, category_color(c))
     categories = sorted(cats.keys())
 
+    # 홈 문구: FAQ 자리표시자 채우기, 프로그램별 블로그 카테고리 링크 (실제 있는 카테고리만)
+    home = load_home()
+    values = {
+        "class_size": site.get("class_size", ""),
+        "hours": site.get("hours", ""),
+        "address": full_address,
+        "landmarks": ", ".join(site.get("landmarks") or []),
+    }
+    for item in home.get("faq") or []:
+        item["a"] = fill(item.get("a"), values)
+    norm = {c.replace("\xa0", " "): c for c in categories}
+    for prog in home.get("programs") or []:
+        prog["links"] = [
+            {"name": c, "href": f"/news/category/{slugify(norm[c])}/"}
+            for c in prog.get("categories") or [] if c in norm
+        ]
+
     ctx = {
         "site": site,
         "site_url": site_url,
         "full_address": full_address,
+        "tel": (site.get("phone") or "").replace(" ", "").replace("-", ""),
         "posts": posts,
         "categories": categories,
-        "nav": [{"title": "홈", "href": "/"}, {"title": "학원 소식", "href": "/news/"}],
+        "home": home,
+        "nav": [
+            {"title": "학원 소개", "href": "/#about"},
+            {"title": "수업 방식", "href": "/#method"},
+            {"title": "프로그램", "href": "/#programs"},
+            {"title": "학원 소식", "href": "/news/"},
+            {"title": "오시는 길", "href": "/#visit"},
+        ],
     }
 
     # dist 초기화 + static 복사

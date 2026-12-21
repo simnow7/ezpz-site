@@ -1,78 +1,202 @@
 {% extends "base.html" %}
 {% block title %}{{ site.name_ko }} — {{ site.tagline }}{% endblock %}
 {% block description %}{{ site.description }}{% endblock %}
+
+{% macro book_top() %}<svg class="book-edge book-edge-top" viewBox="0 0 400 44" preserveAspectRatio="none" aria-hidden="true"><path d="M6 40 V16 Q6 6 16 6 H150 Q182 6 200 34 Q218 6 250 6 H384 Q394 6 394 16 V40" /></svg>{% endmacro %}
+{% macro book_bottom() %}<svg class="book-edge book-edge-bottom" viewBox="0 0 400 54" preserveAspectRatio="none" aria-hidden="true"><path d="M6 2 V24 Q6 32 16 32 H150 Q182 32 200 50 Q218 32 250 32 H384 Q394 32 394 24 V2" /></svg>{% endmacro %}
+
 {% block content %}
-{% set tel = site.phone | replace(' ', '') | replace('-', '') %}
+{# ───────── 히어로 ───────── #}
 <section class="hero">
-  <div class="hero-text">
-    <h1>
-      <span class="hero-name">{{ site.name_ko }} <span class="hero-name-en">{{ site.name_en }}</span></span>
-      <span class="hero-tagline">{{ site.tagline }}</span>
-    </h1>
-    <div class="hero-intro">
-      {% for s in site.intro %}<p>{{ s }}</p>{% endfor %}
+  <div class="container hero-grid">
+    <div class="hero-text">
+      <p class="hero-programs">{{ site.programs | join(' · ') }}</p>
+      <h1>
+        <span class="hero-lead">{{ home.hero.title_lead }}</span>
+        <span class="hero-title">{{ site.tagline }}</span>
+      </h1>
+      <p class="hero-sub">{{ home.hero.sub }}</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="tel:{{ tel }}">전화 상담 {{ site.phone }}</a>
+        {% if site.links.naver_place %}<a class="btn btn-ghost" href="{{ site.links.naver_place }}" rel="noopener" target="_blank">네이버 지도에서 보기</a>{% endif %}
+      </div>
+      <p class="hero-meta">
+        {% if site.hours %}<span>운영 {{ site.hours }}</span>{% endif %}
+        {% for l in site.landmarks %}<span>{{ l }}</span>{% endfor %}
+      </p>
     </div>
-    <dl class="facts">
-      {% if site.class_size %}<div><dt>반 정원</dt><dd>{{ site.class_size }}</dd></div>{% endif %}
-      {% if site.hours %}<div><dt>수업 시간</dt><dd>{{ site.hours }}</dd></div>{% endif %}
-      {% if site.landmarks %}<div><dt>위치</dt><dd>{{ site.landmarks | join(', ') }}</dd></div>{% endif %}
-    </dl>
-    <div class="actions">
-      <a class="btn btn-primary" href="tel:{{ tel }}">전화 상담 {{ site.phone }}</a>
-      {% if site.links.naver_place %}<a class="btn btn-secondary" href="{{ site.links.naver_place }}" rel="noopener" target="_blank">네이버 지도에서 보기</a>{% endif %}
+
+    <div class="hero-book">
+      {{ book_top() }}
+      <ul class="book-pages">
+        {% for p in home.programs %}
+        <li class="subject subject-{{ p.color }}">
+          <a href="#programs">
+            <span class="subject-name">{{ p.name }}</span>
+            <span class="subject-desc">{{ p.short }}</span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+      <ul class="hero-chips">
+        {% if site.class_size %}<li>반 정원 {{ site.class_size }}</li>{% endif %}
+        <li>원서 정독·다독</li>
+      </ul>
+      {{ book_bottom() }}
     </div>
   </div>
+</section>
 
-  <section class="programs" aria-labelledby="programs-title">
-    <h2 id="programs-title">대상 프로그램</h2>
-    <ol class="shelf">
-      {% for p in site.programs %}
-      <li class="spine spine-{{ loop.index }}"><span class="spine-title">{{ p }}</span></li>
+{# ───────── 학원 소개 · 원장 인사 · 언론 보도 ───────── #}
+<section id="about" class="section">
+  <div class="container about-grid">
+    <div>
+      <h2 class="section-title">{{ home.director.title }}</h2>
+      <div class="director-msg">
+        {% for m in home.director.message %}<p>{{ m }}</p>{% endfor %}
+      </div>
+      {% if site.director %}<p class="director-sign">{{ site.name_ko }} 원장 <strong>{{ site.director }}</strong></p>{% endif %}
+      <ul class="facts">
+        {% if site.class_size %}<li><strong>{{ site.class_size }}</strong><span>한 반 정원</span></li>{% endif %}
+        <li><strong>{{ site.programs | length }}개 과정</strong><span>{{ site.programs | join(', ') }}</span></li>
+        {% if site.landmarks %}<li><strong>{{ site.landmarks[0] }}</strong><span>{{ site.landmarks[1:] | join(', ') }}</span></li>{% endif %}
+      </ul>
+    </div>
+    {% if home.press %}
+    <aside class="press" aria-labelledby="press-title">
+      <h3 id="press-title">언론 보도</h3>
+      {% for a in home.press %}
+      <a class="press-card" href="{{ a.url }}" rel="noopener" target="_blank">
+        <span class="press-outlet">{{ a.outlet }} <time datetime="{{ a.date }}">{{ a.date | replace('-', '.') }}</time></span>
+        <span class="press-title">{{ a.title }}</span>
+        <span class="press-more">기사 읽기</span>
+      </a>
+      {% endfor %}
+    </aside>
+    {% endif %}
+  </div>
+</section>
+
+{# ───────── 수업 방식 (실제 순서) ───────── #}
+<section id="method" class="section section-soft">
+  <div class="container">
+    <h2 class="section-title">{{ home.method.title }}</h2>
+    <p class="section-lead">{{ home.method.lead }}</p>
+    <ol class="steps">
+      {% for s in home.method.steps %}
+      <li class="step">
+        <span class="step-no" aria-hidden="true">{{ loop.index }}</span>
+        <h3>{{ s.title }}</h3>
+        <p>{{ s.body }}</p>
+      </li>
       {% endfor %}
     </ol>
-  </section>
-</section>
-
-<section class="latest" aria-labelledby="latest-title">
-  <div class="section-head">
-    <h2 id="latest-title">최근 소식</h2>
-    {% if posts %}<a class="more" href="/news/">전체 소식 보기</a>{% endif %}
   </div>
-  {% if posts %}
-  <ul class="news-list">
-    {% for post in posts[:3] %}
-    <li class="news-item" style="--cat: {{ cat_color(post.category) }}">
-      <a href="{{ post.link }}" rel="noopener" target="_blank">
-        <span class="news-cat">{{ post.category or '소식' }}</span>
-        <span class="news-title">{{ post.title | cleantitle }}</span>
-        <time class="news-date" datetime="{{ post.published }}">{{ post.published | datefmt }}</time>
-      </a>
-    </li>
-    {% endfor %}
-  </ul>
-  {% else %}
-  <p class="empty">블로그에 새 글이 올라오면 이곳에 표시됩니다.</p>
-  {% endif %}
 </section>
 
-<section class="visit" aria-labelledby="visit-title">
-  <h2 id="visit-title">오시는 길</h2>
-  <div class="visit-grid">
-    <address class="visit-address">
-      <p class="visit-street">{{ full_address }}</p>
-      {% if site.landmarks %}
-      <ul class="landmarks">
-        {% for l in site.landmarks %}<li>{{ l }}</li>{% endfor %}
-      </ul>
-      {% endif %}
-    </address>
-    <dl class="visit-info">
-      <div><dt>전화</dt><dd><a href="tel:{{ tel }}">{{ site.phone }}</a></dd></div>
-      {% if site.hours %}<div><dt>수업 시간</dt><dd>{{ site.hours }}</dd></div>{% endif %}
-    </dl>
-    <div class="visit-links">
-      {% if site.links.naver_place %}<a class="btn btn-secondary" href="{{ site.links.naver_place }}" rel="noopener" target="_blank">네이버 지도</a>{% endif %}
-      {% if site.links.google_business %}<a class="btn btn-secondary" href="{{ site.links.google_business }}" rel="noopener" target="_blank">구글 지도</a>{% endif %}
+{# ───────── 대상 프로그램 ───────── #}
+<section id="programs" class="section">
+  <div class="container">
+    <h2 class="section-title">대상 프로그램</h2>
+    <div class="programs">
+      {% for p in home.programs %}
+      <article class="program program-{{ p.color }}">
+        <h3>{{ p.name }}</h3>
+        <p>{{ p.body }}</p>
+        {% if p.links %}
+        <p class="program-links">
+          {% for l in p.links %}<a href="{{ l.href }}">{{ l.name }} 블로그 글</a>{% endfor %}
+        </p>
+        {% endif %}
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{# ───────── 최근 소식 ───────── #}
+<section id="news" class="section section-soft">
+  <div class="container">
+    <div class="section-head">
+      <h2 class="section-title">최근 소식</h2>
+      {% if posts %}<a class="more" href="/news/">전체 소식 보기</a>{% endif %}
+    </div>
+    {% if posts %}
+    <ul class="news-list">
+      {% for post in posts[:3] %}
+      <li class="news-item" style="--cat: {{ cat_color(post.category) }}">
+        <a href="{{ post.link }}" rel="noopener" target="_blank">
+          <span class="news-cat">{{ post.category or '소식' }}</span>
+          <span class="news-title">{{ post.title | cleantitle }}</span>
+          <time class="news-date" datetime="{{ post.published }}">{{ post.published | datefmt }}</time>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">블로그에 새 글이 올라오면 이곳에 표시됩니다.</p>
+    {% endif %}
+    <div class="social">
+      <p>수업 모습과 아이들의 원서 활동은 블로그와 인스타그램에 올라옵니다.</p>
+      <div class="social-links">
+        <a class="btn btn-ghost" href="{{ site.links.naver_blog }}" rel="noopener" target="_blank">네이버 블로그</a>
+        {% if site.links.instagram %}<a class="btn btn-ghost" href="{{ site.links.instagram }}" rel="noopener" target="_blank">인스타그램</a>{% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ───────── FAQ ───────── #}
+{% if home.faq %}
+<section id="faq" class="section">
+  <div class="container faq-wrap">
+    <h2 class="section-title">자주 묻는 질문</h2>
+    <div class="faq">
+      {% for f in home.faq %}
+      <details>
+        <summary>{{ f.q }}</summary>
+        <p>{{ f.a }}</p>
+      </details>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# ───────── 상담 안내 밴드 ───────── #}
+<section class="cta">
+  <div class="container cta-inner">
+    <div>
+      <h2>우리 아이에게 맞는 반이 궁금하다면</h2>
+      <p>학년과 영어 경험을 알려 주시면 맞는 수업을 안내해 드립니다.</p>
+    </div>
+    <div class="actions">
+      <a class="btn btn-light" href="tel:{{ tel }}">전화 상담 {{ site.phone }}</a>
+    </div>
+  </div>
+</section>
+
+{# ───────── 오시는 길 ───────── #}
+<section id="visit" class="section">
+  <div class="container visit-grid">
+    <div>
+      <h2 class="section-title">오시는 길</h2>
+      <address class="visit-address">
+        <p class="visit-street">{{ full_address }}</p>
+        {% if site.landmarks %}
+        <ul class="landmarks">{% for l in site.landmarks %}<li>{{ l }}</li>{% endfor %}</ul>
+        {% endif %}
+      </address>
+    </div>
+    <div class="visit-card">
+      <dl class="visit-info">
+        <div><dt>전화</dt><dd><a href="tel:{{ tel }}">{{ site.phone }}</a></dd></div>
+        {% if site.hours %}<div><dt>운영 시간</dt><dd>{{ site.hours }}</dd></div>{% endif %}
+      </dl>
+      <div class="actions">
+        {% if site.links.naver_place %}<a class="btn btn-ghost" href="{{ site.links.naver_place }}" rel="noopener" target="_blank">네이버 지도</a>{% endif %}
+        {% if site.links.google_business %}<a class="btn btn-ghost" href="{{ site.links.google_business }}" rel="noopener" target="_blank">구글 지도</a>{% endif %}
+      </div>
     </div>
   </div>
 </section>

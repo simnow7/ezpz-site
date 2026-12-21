@@ -3,39 +3,53 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#1f3b33">
+  <meta name="theme-color" content="#1b3050">
   <title>{% block title %}{{ site.name_ko }}{% endblock %}</title>
   <meta name="description" content="{% block description %}{{ site.description }}{% endblock %}">
   {% if canonical_url %}<link rel="canonical" href="{{ canonical_url }}">{% endif %}
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png">
   <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body>
   <a class="skip" href="#main">본문 바로가기</a>
   <header class="site-header">
-    <div class="container">
-      <a class="brand" href="/">{{ site.name_ko }}</a>
-      <nav class="site-nav">
+    <div class="container header-row">
+      <a class="brand" href="/" aria-label="{{ site.name_ko }} 홈">
+        <img src="/static/img/logo-sm.png" alt="{{ site.name_en }}" width="240" height="162">
+        <span class="brand-name">{{ site.name_ko }}</span>
+      </a>
+      <nav class="site-nav" aria-label="주요 메뉴">
         {% for item in nav %}<a href="{{ item.href }}">{{ item.title }}</a>{% endfor %}
       </nav>
+      <a class="btn btn-primary btn-sm header-call" href="tel:{{ tel }}">전화 상담</a>
     </div>
   </header>
-  <main id="main" class="container">
+  <main id="main">
     {% block content %}{% endblock %}
   </main>
   <footer class="site-footer">
     <div class="container footer-grid">
-      <div>
-        <p class="footer-name">{{ site.name_ko }} <span>{{ site.name_en }}</span></p>
-        <p>{{ full_address }}</p>
-        <p><a href="tel:{{ site.phone | replace(' ', '') | replace('-', '') }}">{{ site.phone }}</a></p>
+      <div class="footer-brand">
+        <img src="/static/img/logo-sm.png" alt="{{ site.name_en }}" width="120" height="81">
+        <div>
+          <p class="footer-name">{{ site.name_ko }} <span>{{ site.name_en }}</span></p>
+          {% if site.director %}<p>원장 {{ site.director }}</p>{% endif %}
+        </div>
       </div>
+      <dl class="footer-info">
+        <div><dt>주소</dt><dd>{{ full_address }}</dd></div>
+        <div><dt>전화</dt><dd><a href="tel:{{ tel }}">{{ site.phone }}</a></dd></div>
+        {% if site.hours %}<div><dt>운영</dt><dd>{{ site.hours }}</dd></div>{% endif %}
+      </dl>
       <ul class="footer-links">
         <li><a href="{{ site.links.naver_blog }}" rel="noopener" target="_blank">네이버 블로그</a></li>
+        {% if site.links.instagram %}<li><a href="{{ site.links.instagram }}" rel="noopener" target="_blank">인스타그램</a></li>{% endif %}
         {% if site.links.naver_place %}<li><a href="{{ site.links.naver_place }}" rel="noopener" target="_blank">네이버 지도</a></li>{% endif %}
         {% if site.links.google_business %}<li><a href="{{ site.links.google_business }}" rel="noopener" target="_blank">구글 지도</a></li>{% endif %}
       </ul>
     </div>
+    <div class="container footer-copy">© {{ site.name_en }}</div>
   </footer>
 </body>
 </html>

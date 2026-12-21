@@ -27,8 +27,10 @@ programs:
   - 초등영어
   - 중등영어
 class_size: "6명"
+director: 김송희   # 출처: 한국금융경제신문 2019-10-18 인터뷰
 links:
   naver_blog: https://blog.naver.com/ezpzenglish105
   naver_place: "https://map.naver.com/p/entry/place/1074528576"
   google_business: "https://maps.google.com/?cid=16222180982926509475"
+  instagram: https://www.instagram.com/ezpz_english105/
 rss_url: https://rss.blog.naver.com/ezpzenglish105.xml

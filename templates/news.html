@@ -2,7 +2,7 @@
 {% block title %}{{ page_title }} — {{ site.name_ko }}{% endblock %}
 {% block description %}{{ site.name_ko }} 학원 소식 — {{ site.tagline }}{% endblock %}
 {% block content %}
-<section>
+<section class="container news-page">
   <h1>{{ page_title }}</h1>
   <nav class="cat-filter">
     <a href="/news/" {% if not filter_category %}class="active"{% endif %}>전체</a>
