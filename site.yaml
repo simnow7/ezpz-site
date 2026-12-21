@@ -19,8 +19,8 @@ landmarks:
   - 오목교역 근처
 phone: 02-2648-0555
 geo:
-  lat: "37.5224"
-  lng: "126.8740"
+  lat: "37.5225794"
+  lng: "126.8741019"
 hours: "14:00~21:00"
 programs:
   - 유아영어
@@ -29,6 +29,6 @@ programs:
 class_size: "6명"
 links:
   naver_blog: https://blog.naver.com/ezpzenglish105
-  naver_place: TODO(확인)
+  naver_place: "https://map.naver.com/p/entry/place/1074528576"
   google_business: "https://maps.google.com/?cid=16222180982926509475"
 rss_url: https://rss.blog.naver.com/ezpzenglish105.xml
