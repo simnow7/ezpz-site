@@ -1,0 +1,34 @@
+# EZPZ English 학원 공식 정보 (단일 출처 — NAP 포함)
+name_ko: 이지피지잉글리시
+name_en: EZPZ English
+tagline: 원서로 배우는 진짜 영어
+description: 원서 정독과 다독으로 말하고 쓰는 영어를 가르치는 목동 소수정예 영어학원
+site_url: https://ezpz-english.com   # Phase 3에서 실제 도메인 전환 시 확정
+intro:
+  - 이지피지잉글리시는 목동초등학교 바로 옆, 오목교역 인근에 위치한 소수정예 영어학원입니다.
+  - 원서 정독과 다독을 중심으로, 아이가 영어로 말하고 쓰는 힘을 기르는 수업을 합니다.
+  - 유아부터 초등·중등까지 연령별 맞춤 커리큘럼으로 지도합니다.
+address:
+  street: 목동동로12길 26 3층
+  district: 양천구
+  city: 서울
+  postal_code: "08010"
+  country: KR
+landmarks:
+  - 목동초 바로 옆
+  - 오목교역 근처
+phone: 02-2648-0555
+geo:
+  lat: "TODO(확인)"
+  lng: "TODO(확인)"
+hours: TODO(원장님 확인)
+programs:
+  - 유아영어
+  - 초등영어
+  - 중등영어
+class_size: TODO(원장님 확인)
+links:
+  naver_blog: https://blog.naver.com/ezpzenglish105
+  naver_place: TODO(확인)
+  google_business: TODO(확인)
+rss_url: https://rss.blog.naver.com/ezpzenglish105.xml

@@ -1,0 +1,12 @@
+<article class="card">
+  <a class="card-link" href="{{ post.link }}" rel="noopener" target="_blank">
+    <img class="card-img" src="{{ cat_img(post.category) }}" alt="{{ post.category or '학원 소식' }}" loading="lazy" width="640" height="360">
+    <div class="card-body">
+      <span class="card-cat">{{ post.category or '소식' }}</span>
+      <h3 class="card-title">{{ post.title }}</h3>
+      <time class="card-date" datetime="{{ post.published }}">{{ post.published | datefmt }}</time>
+      <p class="card-summary">{{ post.summary }}</p>
+      <span class="card-more">블로그에서 읽기 →</span>
+    </div>
+  </a>
+</article>

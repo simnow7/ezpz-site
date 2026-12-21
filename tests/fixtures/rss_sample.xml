@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>목동이지피지잉글리시</title>
+    <link>https://blog.naver.com/ezpzenglish105</link>
+    <description>테스트 피드</description>
+    <language>ko</language>
+    <item>
+      <title>테스트 글 하나</title>
+      <link>https://m.blog.naver.com/ezpzenglish105/111?fromRss=true&amp;trackingCode=rss</link>
+      <guid>https://blog.naver.com/ezpzenglish105/111</guid>
+      <category>초등영어</category>
+      <pubDate>Mon, 21 Dec 2026 10:03:37 +0900</pubDate>
+      <description>&lt;p&gt;첫 번째 &lt;b&gt;요약&lt;/b&gt; 문장입니다.&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>테스트 글 둘 (중복 링크)</title>
+      <link>https://blog.naver.com/ezpzenglish105/111?fromRss=true</link>
+      <guid>https://blog.naver.com/ezpzenglish105/111</guid>
+      <category>초등영어</category>
+      <pubDate>Mon, 21 Dec 2026 10:03:37 +0900</pubDate>
+      <description>중복 항목</description>
+    </item>
+    <item>
+      <title>테스트 글 셋</title>
+      <link>https://blog.naver.com/ezpzenglish105/222</link>
+      <guid>https://blog.naver.com/ezpzenglish105/222</guid>
+      <category>중등영어</category>
+      <pubDate>Mon, 20 Dec 2026 09:00:00 +0900</pubDate>
+      <description>&lt;p&gt;두 번째 글 요약입니다.&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

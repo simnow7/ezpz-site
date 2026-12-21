@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ site.name_ko }} — {{ site.tagline }}{% endblock %}
+{% block description %}{{ site.description }}{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>{{ site.name_ko }}</h1>
+  <p class="tagline">{{ site.tagline }}</p>
+  {% for s in site.intro %}<p>{{ s }}</p>{% endfor %}
+  <p class="hero-meta">{{ full_address }} · {{ site.phone }}</p>
+</section>
+
+<section class="programs">
+  <h2>대상 프로그램</h2>
+  <ul>
+    {% for p in site.programs %}<li>{{ p }}</li>{% endfor %}
+  </ul>
+</section>
+
+<section class="latest">
+  <h2>학원 소식</h2>
+  {% if posts %}
+  <div class="cards">
+    {% for post in posts[:3] %}{% include "card.html" %}{% endfor %}
+  </div>
+  <p><a class="more" href="/news/">전체 소식 보기 →</a></p>
+  {% else %}
+  <p class="empty">아직 등록된 소식이 없습니다.</p>
+  {% endif %}
+</section>
+{% endblock %}

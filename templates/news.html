@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} — {{ site.name_ko }}{% endblock %}
+{% block description %}{{ site.name_ko }} 학원 소식 — {{ site.tagline }}{% endblock %}
+{% block content %}
+<section>
+  <h1>{{ page_title }}</h1>
+  <nav class="cat-filter">
+    <a href="/news/" {% if not filter_category %}class="active"{% endif %}>전체</a>
+    {% for c in categories %}
+      <a href="/news/category/{{ cat_slug(c) }}/" {% if filter_category == c %}class="active"{% endif %}>{{ c }}</a>
+    {% endfor %}
+  </nav>
+  {% if filtered_posts is defined and filtered_posts | length == 0 %}
+    <p class="empty">이 카테고리의 소식이 아직 없습니다.</p>
+  {% else %}
+  <div class="cards">
+    {% for post in (filtered_posts if filtered_posts is defined else posts) %}
+      {% include "card.html" %}
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

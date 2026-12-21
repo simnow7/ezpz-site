@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ site.name_ko }}{% endblock %}</title>
+  <meta name="description" content="{% block description %}{{ site.description }}{% endblock %}">
+  {% if canonical_url %}<link rel="canonical" href="{{ canonical_url }}">{% endif %}
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/">{{ site.name_ko }}</a>
+      <nav class="site-nav">
+        {% for item in nav %}<a href="{{ item.href }}">{{ item.title }}</a>{% endfor %}
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p class="footer-name">{{ site.name_ko }} · {{ site.name_en }}</p>
+      <p>{{ full_address }} · 전화 {{ site.phone }}</p>
+      <p><a href="{{ site.links.naver_blog }}" rel="noopener" target="_blank">네이버 블로그</a></p>
+    </div>
+  </footer>
+</body>
+</html>
