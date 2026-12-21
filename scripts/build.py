@@ -67,16 +67,19 @@ def category_color(category: str) -> str:
 
 def category_image(category: str, color: str) -> str:
     """카테고리 기본 썸네일: 종이색 바탕 + 왼쪽 책등 띠 + 카테고리명."""
-    name = html.escape(category or "학원 소식")
+    raw = category or "학원 소식"
+    # 긴 카테고리명은 썸네일에서 잘리지 않도록 짧게 표시
+    display = raw if len(raw) <= 10 else raw[:9] + "…"
+    name = html.escape(display)
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" '
-        f'viewBox="0 0 640 360" role="img" aria-label="{name}">'
+        f'viewBox="0 0 640 360" role="img" aria-label="{html.escape(raw)}">'
         f'<rect width="640" height="360" fill="#f5f7fa"/>'
         f'<rect x="0" y="0" width="56" height="360" fill="{color}"/>'
         f'<rect x="56" y="0" width="6" height="360" fill="#000" fill-opacity=".08"/>'
         f'<rect x="96" y="300" width="504" height="2" fill="{color}" fill-opacity=".35"/>'
         f'<text x="96" y="270" font-family="Pretendard, \'Apple SD Gothic Neo\', \'Noto Sans KR\', sans-serif" '
-        f'font-size="44" font-weight="700" fill="{color}">{name}</text>'
+        f'font-size="36" font-weight="700" fill="{color}">{name}</text>'
         f"</svg>"
     )
 
