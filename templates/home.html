@@ -6,7 +6,7 @@
   <h1>{{ site.name_ko }}</h1>
   <p class="tagline">{{ site.tagline }}</p>
   {% for s in site.intro %}<p>{{ s }}</p>{% endfor %}
-  <p class="hero-meta">{{ full_address }} · {{ site.phone }}</p>
+  <p class="hero-meta">{{ full_address }} · <a href="tel:{{ site.phone | replace(' ', '') | replace('-', '') }}">{{ site.phone }}</a></p>
 </section>
 
 <section class="programs">

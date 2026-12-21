@@ -24,7 +24,7 @@
   <footer class="site-footer">
     <div class="container">
       <p class="footer-name">{{ site.name_ko }} · {{ site.name_en }}</p>
-      <p>{{ full_address }} · 전화 {{ site.phone }}</p>
+      <p>{{ full_address }} · <a href="tel:{{ site.phone | replace(' ', '') | replace('-', '') }}">{{ site.phone }}</a></p>
       <p><a href="{{ site.links.naver_blog }}" rel="noopener" target="_blank">네이버 블로그</a></p>
     </div>
   </footer>
