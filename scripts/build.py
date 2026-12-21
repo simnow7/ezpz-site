@@ -6,6 +6,7 @@ Phase 1: 홈(/) + 학원 소식(/news/) + 카테고리별 페이지만 생성.
 from __future__ import annotations
 
 import hashlib
+import html
 import json
 import re
 import shutil
@@ -22,7 +23,8 @@ TEMPLATES = ROOT / "templates"
 STATIC = ROOT / "static"
 DIST = ROOT / "dist"
 
-CATEGORY_COLORS = ["#2f7d6d", "#3b6ea5", "#8a5a9e", "#b0702f", "#4a7c59", "#8a4a4a", "#5a5a8a"]
+# 홈 디자인 팔레트(도서관 그린·슬레이트·머스터드)에 맞춘 차분한 책등 색
+CATEGORY_COLORS = ["#1f3b33", "#3f5d73", "#c29b2c", "#5b7a5f", "#7a5c3e", "#4f6470", "#8c7a3a"]
 
 
 def load_site() -> dict:
@@ -50,22 +52,31 @@ def category_color(category: str) -> str:
 
 
 def category_image(category: str, color: str) -> str:
-    name = category or "학원 소식"
+    """카테고리 기본 썸네일: 종이색 바탕 + 왼쪽 책등 띠 + 카테고리명."""
+    name = html.escape(category or "학원 소식")
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" '
         f'viewBox="0 0 640 360" role="img" aria-label="{name}">'
-        f'<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">'
-        f'<stop offset="0" stop-color="{color}"/><stop offset="1" stop-color="#1f2a3a"/>'
-        f'</linearGradient></defs>'
-        f'<rect width="640" height="360" fill="url(#g)"/>'
-        f'<text x="32" y="200" font-family="\'Noto Sans KR\', sans-serif" '
-        f'font-size="42" font-weight="700" fill="#ffffff">{name}</text>'
+        f'<rect width="640" height="360" fill="#f1f2ee"/>'
+        f'<rect x="0" y="0" width="56" height="360" fill="{color}"/>'
+        f'<rect x="56" y="0" width="6" height="360" fill="#000" fill-opacity=".08"/>'
+        f'<rect x="96" y="300" width="504" height="2" fill="{color}" fill-opacity=".35"/>'
+        f'<text x="96" y="270" font-family="Pretendard, \'Apple SD Gothic Neo\', \'Noto Sans KR\', sans-serif" '
+        f'font-size="44" font-weight="700" fill="{color}">{name}</text>'
         f"</svg>"
     )
 
 
 def format_date(iso: str) -> str:
     return (iso or "")[:10]
+
+
+def clean_title(title: str) -> str:
+    """표시용 제목: 해시태그 기호(#)만 떼고 공백 정리. 원문 데이터는 바꾸지 않는다."""
+    t = re.sub(r"#(?=\S)", " ", title or "")
+    t = re.sub(r"\s+", " ", t).strip()
+    t = re.sub(r"\(\s+", "(", t)
+    return t
 
 
 def main() -> int:
@@ -80,6 +91,8 @@ def main() -> int:
     env.filters["datefmt"] = format_date
     env.globals["cat_img"] = lambda c: f"/static/categories/{slugify(c)}.svg"
     env.globals["cat_slug"] = slugify
+    env.globals["cat_color"] = lambda c: category_color((c or "").strip())
+    env.filters["cleantitle"] = clean_title
 
     addr = site.get("address", {})
     full_address = " ".join(

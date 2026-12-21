@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f3b33">
   <title>{% block title %}{{ site.name_ko }}{% endblock %}</title>
   <meta name="description" content="{% block description %}{{ site.description }}{% endblock %}">
   {% if canonical_url %}<link rel="canonical" href="{{ canonical_url }}">{% endif %}
@@ -10,6 +11,7 @@
   <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body>
+  <a class="skip" href="#main">본문 바로가기</a>
   <header class="site-header">
     <div class="container">
       <a class="brand" href="/">{{ site.name_ko }}</a>
@@ -18,14 +20,21 @@
       </nav>
     </div>
   </header>
-  <main class="container">
+  <main id="main" class="container">
     {% block content %}{% endblock %}
   </main>
   <footer class="site-footer">
-    <div class="container">
-      <p class="footer-name">{{ site.name_ko }} · {{ site.name_en }}</p>
-      <p>{{ full_address }} · <a href="tel:{{ site.phone | replace(' ', '') | replace('-', '') }}">{{ site.phone }}</a></p>
-      <p><a href="{{ site.links.naver_blog }}" rel="noopener" target="_blank">네이버 블로그</a></p>
+    <div class="container footer-grid">
+      <div>
+        <p class="footer-name">{{ site.name_ko }} <span>{{ site.name_en }}</span></p>
+        <p>{{ full_address }}</p>
+        <p><a href="tel:{{ site.phone | replace(' ', '') | replace('-', '') }}">{{ site.phone }}</a></p>
+      </div>
+      <ul class="footer-links">
+        <li><a href="{{ site.links.naver_blog }}" rel="noopener" target="_blank">네이버 블로그</a></li>
+        {% if site.links.naver_place %}<li><a href="{{ site.links.naver_place }}" rel="noopener" target="_blank">네이버 지도</a></li>{% endif %}
+        {% if site.links.google_business %}<li><a href="{{ site.links.google_business }}" rel="noopener" target="_blank">구글 지도</a></li>{% endif %}
+      </ul>
     </div>
   </footer>
 </body>
