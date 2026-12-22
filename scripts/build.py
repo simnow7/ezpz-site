@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """site.yaml + data/posts.json → dist/ 정적 사이트 생성.
 
-Phase 1: 홈(/) + 학원 소식(/news/) + 카테고리별 페이지만 생성.
+Phase 1: 홈(/) + 학원 소식(/news/) + 카테고리별 페이지.
+Phase 2 (GEO): 404, robots.txt, sitemap.xml, llms.txt, JSON-LD, 프로그램별 페이지, OG 태그.
 """
 from __future__ import annotations
 
@@ -96,6 +97,257 @@ def clean_title(title: str) -> str:
     return t
 
 
+# ───────────────────────── Phase 2 (GEO) ─────────────────────────
+
+def _norm_cat(c) -> str:
+    """카테고리 문자열 정규화(nbsp→공백, 공백 트림)."""
+    return (c or "").replace("\xa0", " ").strip()
+
+
+def _ok(v) -> bool:
+    """JSON-LD 등에서 출력해도 되는 값인지(빈 값/TODO 제외)."""
+    if v is None:
+        return False
+    if isinstance(v, str):
+        s = v.strip()
+        return bool(s) and "TODO" not in s.upper()
+    return True
+
+
+def intl_phone(phone: str) -> str:
+    """02-2648-0555 → +82-2-2648-0555 (국내 0 대신 +82)."""
+    p = (phone or "").strip()
+    if p.startswith("0"):
+        return "+82-" + p[1:]
+    return p
+
+
+def latest_date(posts: list[dict]) -> str:
+    ds = [((p.get("published") or "")[:10]) for p in posts]
+    ds = [d for d in ds if d]
+    return max(ds) if ds else ""
+
+
+def program_href(prog: dict) -> str:
+    slug = (prog.get("slug") or slugify(prog.get("name") or "")).strip("/")
+    return f"/programs/{slug}/"
+
+
+def posts_for_program(posts: list[dict], prog: dict) -> list[dict]:
+    cats = {_norm_cat(c) for c in (prog.get("categories") or [])}
+    return [p for p in posts if _norm_cat(p.get("category")) in cats]
+
+
+def build_robots(site_url: str) -> str:
+    lines = [
+        "User-agent: *",
+        "Allow: /",
+        "",
+        "# AI 검색·답변 크롤러 명시 허용",
+    ]
+    for bot in ("GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot",
+                "Claude-SearchBot", "PerplexityBot", "Google-Extended", "Yeti"):
+        lines += [f"User-agent: {bot}", "Allow: /"]
+    lines += ["", f"Sitemap: {site_url}/sitemap.xml", ""]
+    return "\n".join(lines)
+
+
+def build_sitemap(site_url: str, posts: list[dict], categories: list[str], programs: list[dict]) -> str:
+    urls: list[tuple[str, str]] = []
+
+    def lastmod_for(pred) -> str:
+        ds = [((p.get("published") or "")[:10]) for p in posts if pred(p)]
+        ds = [d for d in ds if d]
+        return max(ds) if ds else ""
+
+    urls.append((f"{site_url}/", latest_date(posts)))
+    urls.append((f"{site_url}/news/", latest_date(posts)))
+    for c in categories:
+        urls.append((f"{site_url}/news/category/{slugify(c)}/",
+                     lastmod_for(lambda p: _norm_cat(p.get("category")) == _norm_cat(c))))
+    for prog in programs:
+        slug = (prog.get("slug") or slugify(prog.get("name") or "")).strip("/")
+        cats = {_norm_cat(c) for c in (prog.get("categories") or [])}
+        urls.append((f"{site_url}/programs/{slug}/",
+                     lastmod_for(lambda p: _norm_cat(p.get("category")) in cats)))
+
+    parts = ['<?xml version="1.0" encoding="UTF-8"?>',
+             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for loc, lm in urls:
+        parts.append("  <url>")
+        parts.append(f"    <loc>{html.escape(loc)}</loc>")
+        if lm:
+            parts.append(f"    <lastmod>{lm}</lastmod>")
+        parts.append("  </url>")
+    parts.append("</urlset>")
+    return "\n".join(parts) + "\n"
+
+
+def build_llms(site: dict, home: dict, full_address: str) -> str:
+    L: list[str] = []
+    L.append(f"# {site.get('name_ko', '')} ({site.get('name_en', '')})")
+    L.append(f"> {site.get('tagline', '')} — {site.get('description', '')}")
+    L.append("")
+
+    L.append("## 학원 정보")
+    if full_address:
+        L.append(f"- 주소: {full_address}")
+    if _ok(site.get("phone")):
+        L.append(f"- 전화: {site.get('phone')}")
+    if _ok(site.get("hours")):
+        L.append(f"- 운영 시간: {site.get('hours')}")
+    if _ok(site.get("class_size")):
+        L.append(f"- 한 반 정원: {site.get('class_size')}")
+    if _ok(site.get("director")):
+        L.append(f"- 원장: {site.get('director')}")
+    L.append("")
+
+    method = home.get("method") or {}
+    L.append("## 수업 방식")
+    if _ok(method.get("title")):
+        L.append(method["title"])
+    if _ok(method.get("lead")):
+        L.append(method["lead"])
+    for s in (method.get("steps") or []):
+        L.append(f"- {s.get('title')}: {s.get('body')}")
+    L.append("")
+
+    L.append("## 프로그램")
+    for p in (home.get("programs") or []):
+        L.append(f"- {p.get('name')}: {p.get('body')}")
+    L.append("")
+
+    faq = home.get("faq") or []
+    if faq:
+        L.append("## 자주 묻는 질문")
+        for f in faq:
+            if _ok(f.get("q")):
+                L.append(f"- Q: {f.get('q')}")
+            if _ok(f.get("a")):
+                L.append(f"  A: {f.get('a')}")
+        L.append("")
+
+    L.append("## 링크")
+    if _ok(site.get("site_url")):
+        L.append(f"- 홈: {site.get('site_url')}/")
+        L.append(f"- 학원 소식: {site.get('site_url')}/news/")
+    links = site.get("links") or {}
+    if _ok(links.get("naver_blog")):
+        L.append(f"- 네이버 블로그: {links['naver_blog']}")
+    if _ok(links.get("instagram")):
+        L.append(f"- 인스타그램: {links['instagram']}")
+    if _ok(links.get("naver_place")):
+        L.append(f"- 네이버 플레이스: {links['naver_place']}")
+    if _ok(links.get("google_business")):
+        L.append(f"- 구글 지도: {links['google_business']}")
+    return "\n".join(L) + "\n"
+
+
+def _org_jsonld(site: dict, home: dict, site_url: str) -> dict:
+    addr = site.get("address") or {}
+    obj: dict = {
+        "@type": ["EducationalOrganization", "LocalBusiness"],
+        "@id": f"{site_url}/#academy",
+    }
+    if _ok(site.get("name_ko")):
+        obj["name"] = site["name_ko"]
+    if _ok(site.get("name_en")):
+        obj["alternateName"] = site["name_en"]
+    if _ok(site.get("description")):
+        obj["description"] = site["description"]
+    obj["url"] = f"{site_url}/"
+    obj["logo"] = f"{site_url}/static/img/logo.png"
+    obj["image"] = f"{site_url}/static/img/logo.png"
+
+    if _ok(site.get("phone")):
+        obj["telephone"] = intl_phone(site["phone"])
+
+    pa: dict = {"@type": "PostalAddress"}
+    if _ok(addr.get("street")):
+        pa["streetAddress"] = addr["street"]
+    if _ok(addr.get("district")):
+        pa["addressLocality"] = addr["district"]
+    region = addr.get("region") or addr.get("city")
+    if _ok(region):
+        pa["addressRegion"] = region
+    if _ok(addr.get("postal_code")):
+        pa["postalCode"] = addr["postal_code"]
+    if _ok(addr.get("country")):
+        pa["addressCountry"] = addr["country"]
+    if len(pa) > 1:
+        obj["address"] = pa
+
+    geo = site.get("geo") or {}
+    try:
+        lat, lng = float(geo["lat"]), float(geo["lng"])
+        obj["geo"] = {"@type": "GeoCoordinates", "latitude": lat, "longitude": lng}
+    except (KeyError, TypeError, ValueError):
+        pass
+
+    if _ok(site.get("area_served")):
+        obj["areaServed"] = site["area_served"]
+
+    same_as = [v for v in (site.get("links") or {}).values() if _ok(v)]
+    if same_as:
+        obj["sameAs"] = same_as
+
+    if _ok(site.get("director")):
+        obj["employee"] = {"@type": "Person", "name": site["director"], "jobTitle": "원장"}
+
+    programs = home.get("programs") or []
+    if programs:
+        courses = []
+        for p in programs:
+            if not _ok(p.get("name")):
+                continue
+            c: dict = {"@type": "Course", "name": p["name"],
+                       "provider": {"@id": f"{site_url}/#academy"}}
+            if _ok(p.get("body")):
+                c["description"] = p["body"]
+            courses.append(c)
+        if courses:
+            obj["hasOfferCatalog"] = {"@type": "OfferCatalog", "itemListElement": courses}
+
+    return obj
+
+
+def build_jsonld_home(site: dict, home: dict, site_url: str) -> str:
+    graph = [_org_jsonld(site, home, site_url)]
+    if _ok(site.get("name_ko")):
+        graph.append({"@type": "WebSite", "name": site["name_ko"],
+                      "url": f"{site_url}/", "inLanguage": "ko-KR"})
+    faqs = home.get("faq") or []
+    main_entity = [
+        {"@type": "Question", "name": f["q"],
+         "acceptedAnswer": {"@type": "Answer", "text": f["a"]}}
+        for f in faqs if _ok(f.get("q")) and _ok(f.get("a"))
+    ]
+    if main_entity:
+        graph.append({"@type": "FAQPage", "mainEntity": main_entity})
+    return json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False)
+
+
+def build_jsonld_program(site: dict, home: dict, site_url: str, prog: dict) -> str:
+    graph = [_org_jsonld(site, home, site_url)]
+    href = program_href(prog)
+    course: dict = {"@type": "Course", "provider": {"@id": f"{site_url}/#academy"}}
+    if _ok(prog.get("name")):
+        course["name"] = prog["name"]
+    if _ok(prog.get("body")):
+        course["description"] = prog["body"]
+    course["url"] = f"{site_url}{href}"
+    graph.append(course)
+    graph.append({
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "홈", "item": f"{site_url}/"},
+            {"@type": "ListItem", "position": 2, "name": "프로그램", "item": f"{site_url}/#programs"},
+            {"@type": "ListItem", "position": 3, "name": prog.get("name"), "item": f"{site_url}{href}"},
+        ],
+    })
+    return json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False)
+
+
 def main() -> int:
     site = load_site()
     posts = load_posts()
@@ -119,11 +371,12 @@ def main() -> int:
     # 카테고리 집합 (게시글에서 추출)
     cats: dict[str, str] = {}
     for p in posts:
-        c = (p.get("category") or "").strip()
-        cats.setdefault(c, category_color(c))
+        c = _norm_cat(p.get("category"))
+        if c:
+            cats.setdefault(c, category_color(c))
     categories = sorted(cats.keys())
 
-    # 홈 문구: FAQ 자리표시자 채우기, 프로그램별 블로그 카테고리 링크 (실제 있는 카테고리만)
+    # 홈 문구: FAQ 자리표시자 채우기, 프로그램별 블로그 카테고리 링크 + 상세 페이지 링크
     home = load_home()
     values = {
         "class_size": site.get("class_size", ""),
@@ -139,8 +392,10 @@ def main() -> int:
             {"name": c, "href": f"/news/category/{slugify(norm[c])}/"}
             for c in prog.get("categories") or [] if c in norm
         ]
+        prog["href"] = program_href(prog)
 
-    ctx = {
+    og_image = f"{site_url}/static/img/og.png"
+    base_ctx = {
         "site": site,
         "site_url": site_url,
         "full_address": full_address,
@@ -148,6 +403,10 @@ def main() -> int:
         "posts": posts,
         "categories": categories,
         "home": home,
+        "og_type": "website",
+        "og_site_name": site.get("name_ko"),
+        "og_image": og_image,
+        "og_locale": "ko_KR",
         "nav": [
             {"title": "학원 소개", "href": "/#about"},
             {"title": "수업 방식", "href": "/#method"},
@@ -176,7 +435,7 @@ def main() -> int:
         )
 
     def render(template: str, out_path: str, extra: dict | None = None):
-        c = dict(ctx)
+        c = dict(base_ctx)
         if extra:
             c.update(extra)
         html = env.get_template(template).render(**c)
@@ -184,30 +443,72 @@ def main() -> int:
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(html, encoding="utf-8")
 
+    home_title = f"{site.get('name_ko')} — {site.get('tagline')}"
+
     # 홈
-    render("home.html", "index.html", {"canonical_url": f"{site_url}/"})
+    render("home.html", "index.html", {
+        "canonical_url": f"{site_url}/",
+        "og_title": home_title,
+        "og_description": site.get("description"),
+        "jsonld": build_jsonld_home(site, home, site_url),
+    })
 
     # 학원 소식 (전체)
     render(
         "news.html",
         "news/index.html",
         {"page_title": "학원 소식", "filter_category": None,
-         "canonical_url": f"{site_url}/news/"},
+         "canonical_url": f"{site_url}/news/",
+         "og_title": f"학원 소식 — {site.get('name_ko')}",
+         "og_description": f"{site.get('name_ko')} 학원 소식 — {site.get('tagline')}",
+         "jsonld": build_jsonld_home(site, home, site_url)},
     )
 
     # 카테고리별
     for c in categories:
         slug = slugify(c)
-        filtered = [p for p in posts if (p.get("category") or "").strip() == c]
+        filtered = [p for p in posts if _norm_cat(p.get("category")) == _norm_cat(c)]
         render(
             "news.html",
             f"news/category/{slug}/index.html",
             {"page_title": f"{c} 소식", "filter_category": c,
              "filtered_posts": filtered, "active_category": c,
-             "canonical_url": f"{site_url}/news/category/{slug}/"},
+             "canonical_url": f"{site_url}/news/category/{slug}/",
+             "og_title": f"{c} 소식 — {site.get('name_ko')}",
+             "og_description": f"{site.get('name_ko')} {c} 블로그 글 모음 — {site.get('tagline')}",
+             "jsonld": build_jsonld_home(site, home, site_url)},
         )
 
-    print(f"OK: dist/ 생성 완료 — 글 {len(posts)} 개, 카테고리 {len(categories)} 개")
+    # 프로그램별 페이지
+    for prog in home.get("programs") or []:
+        slug = (prog.get("slug") or slugify(prog.get("name") or "")).strip("/")
+        prog_posts = posts_for_program(posts, prog)[:6]
+        render(
+            "program.html",
+            f"programs/{slug}/index.html",
+            {"prog": prog, "program_posts": prog_posts,
+             "canonical_url": f"{site_url}/programs/{slug}/",
+             "og_title": f"목동 {prog.get('name')} — {site.get('name_ko')}",
+             "og_description": prog.get("body"),
+             "jsonld": build_jsonld_program(site, home, site_url, prog)},
+        )
+
+    # 404
+    render("404.html", "404.html", {
+        "canonical_url": None,
+        "og_title": f"페이지를 찾을 수 없습니다 — {site.get('name_ko')}",
+        "og_description": site.get("description"),
+        "jsonld": None,
+    })
+
+    # robots / sitemap / llms
+    (DIST / "robots.txt").write_text(build_robots(site_url), encoding="utf-8")
+    (DIST / "sitemap.xml").write_text(
+        build_sitemap(site_url, posts, categories, home.get("programs") or []), encoding="utf-8"
+    )
+    (DIST / "llms.txt").write_text(build_llms(site, home, full_address), encoding="utf-8")
+
+    print(f"OK: dist/ 생성 완료 — 글 {len(posts)} 개, 카테고리 {len(categories)} 개, 프로그램 {len(home.get('programs') or [])} 개")
     return 0
 
 

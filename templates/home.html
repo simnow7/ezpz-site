@@ -31,7 +31,7 @@
       <ul class="book-pages">
         {% for p in home.programs %}
         <li class="subject subject-{{ p.color }}">
-          <a href="#programs">
+          <a href="{{ p.href }}">
             <span class="subject-name">{{ p.name }}</span>
             <span class="subject-desc">{{ p.short }}</span>
           </a>
@@ -101,12 +101,15 @@
     <div class="programs">
       {% for p in home.programs %}
       <article class="program program-{{ p.color }}">
-        <h3>{{ p.name }}</h3>
+        <h3><a href="{{ p.href }}">{{ p.name }}</a></h3>
         <p>{{ p.body }}</p>
         {% if p.links %}
         <p class="program-links">
           {% for l in p.links %}<a href="{{ l.href }}">{{ l.name }} 블로그 글</a>{% endfor %}
+          <a class="program-more" href="{{ p.href }}">과정 안내 →</a>
         </p>
+        {% else %}
+        <p class="program-links"><a class="program-more" href="{{ p.href }}">과정 안내 →</a></p>
         {% endif %}
       </article>
       {% endfor %}

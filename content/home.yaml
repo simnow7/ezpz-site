@@ -21,16 +21,19 @@ method:
 # 대상 프로그램 설명 (2026-12-22 원장님 확인 문구). categories 는 블로그 카테고리 이름(관련 글 링크용)
 programs:
   - name: 유아영어
+    slug: kids
     short: 그림책과 파닉스, 영어와 첫 만남
     body: 원서 그림책과 파닉스로 영어를 처음 만납니다.
     categories: [유아 영어]
     color: green
   - name: 초등영어
+    slug: elementary
     short: 그림책·챕터북·소설, 문법·독해·리스닝
     body: 그림책에서 챕터북과 소설까지 원서를 읽고, 문법·독해·리스닝을 함께 다집니다.
     categories: [초등저영어, 초등고영어]
     color: blue
   - name: 중등영어
+    slug: middle
     short: 어휘·독해·문법·듣기, 내신 대비
     body: 어휘, 독해, 문법, 듣기를 다지며 학교 내신을 대비합니다.
     categories: [중등영어]

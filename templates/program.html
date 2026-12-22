@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}목동 {{ prog.name }} — {{ site.name_ko }}{% endblock %}
+{% block description %}{{ prog.body }}{% endblock %}
+
+{% block content %}
+<section class="container program-page">
+  <nav class="breadcrumb" aria-label="breadcrumb">
+    <a href="/">홈</a><span aria-hidden="true"> › </span><a href="/#programs">프로그램</a><span aria-hidden="true"> › </span><span aria-current="page">{{ prog.name }}</span>
+  </nav>
+  <h1>목동 {{ prog.name }} — {{ site.name_ko }}</h1>
+  <p class="program-lead">{{ prog.body }} 한 반 최대 {{ site.class_size }}의 소수정예로, {{ full_address }}에서 수업합니다.</p>
+  {% if prog.short %}<p class="program-short">{{ prog.short }}</p>{% endif %}
+</section>
+
+{% if home.method and home.method.steps %}
+<section class="section section-soft">
+  <div class="container">
+    <h2 class="section-title">{{ home.method.title }}</h2>
+    {% if home.method.lead %}<p class="section-lead">{{ home.method.lead }}</p>{% endif %}
+    <ol class="steps">
+      {% for s in home.method.steps %}
+      <li class="step">
+        <span class="step-no" aria-hidden="true">{{ loop.index }}</span>
+        <h3>{{ s.title }}</h3>
+        <p>{{ s.body }}</p>
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+{% endif %}
+
+<section class="section">
+  <div class="container">
+    <h2 class="section-title">{{ prog.name }} 소식</h2>
+    {% if program_posts %}
+    <div class="cards">
+      {% for post in program_posts %}{% include "card.html" %}{% endfor %}
+    </div>
+    {% else %}
+    <p class="empty">이 과정의 블로그 소식이 아직 없습니다.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="cta">
+  <div class="container cta-inner">
+    <div>
+      <h2>{{ prog.name }} 상담 문의</h2>
+      <p>학년과 영어 경험을 알려 주시면 맞는 반을 안내해 드립니다.</p>
+    </div>
+    <div class="actions">
+      <a class="btn btn-light" href="tel:{{ tel }}">전화 상담 {{ site.phone }}</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

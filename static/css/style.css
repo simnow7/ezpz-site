@@ -269,6 +269,27 @@ h1, h2, h3 { color: var(--navy); letter-spacing: -0.02em; }
 .footer-links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; }
 .footer-copy { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); font-size: .85rem; }
 
+/* ── 프로그램 상세 페이지 ── */
+.breadcrumb { margin: 24px 0 8px; font-size: .9rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.breadcrumb a { color: var(--muted); text-decoration: none; }
+.breadcrumb a:hover { color: var(--blue-d); text-decoration: underline; }
+.program-page h1 { margin: 0 0 16px; font-size: clamp(1.7rem, 6vw, 2.4rem); }
+.program-lead { font-size: 1.05rem; max-width: 40em; margin: 0 0 8px; }
+.program-short { color: var(--muted); margin: 0 0 24px; }
+
+/* 프로그램 카드 제목 링크 */
+.program h3 a { color: inherit; text-decoration: none; }
+.program h3 a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.program-more { font-weight: 700; }
+
+/* ── 404 ── */
+.notfound { padding: 64px 20px; text-align: center; }
+.notfound-inner { max-width: 520px; margin: 0 auto; }
+.notfound-code { font-size: clamp(3rem, 12vw, 5rem); font-weight: 800; color: var(--blue); margin: 0 0 8px; letter-spacing: -0.04em; }
+.notfound h1 { margin: 0 0 8px; }
+.notfound .actions { justify-content: center; margin-top: 24px; }
+.notfound-call { margin-top: 20px; color: var(--muted); }
+
 /* ── 태블릿 ── */
 @media (min-width: 640px) {
   .hero .btn-primary, .hero .btn-ghost, .cta .btn { flex: 0 0 auto; }
