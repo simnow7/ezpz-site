@@ -448,6 +448,11 @@ def main() -> int:
     if STATIC.exists():
         shutil.copytree(STATIC, DIST / "static", dirs_exist_ok=True)
 
+    # 루트 레벨 정적 파일(사이트 소유 확인 HTML 등) → dist 루트 복사
+    public_dir = ROOT / "public"
+    if public_dir.exists():
+        shutil.copytree(public_dir, DIST, dirs_exist_ok=True)
+
     # 카테고리 기본 이미지 생성 (SVG)
     imgdir = DIST / "static" / "categories"
     imgdir.mkdir(parents=True, exist_ok=True)
