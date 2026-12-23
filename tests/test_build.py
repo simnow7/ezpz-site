@@ -96,7 +96,10 @@ def test_jsonld_org_has_nap_fields():
     assert org["address"]["streetAddress"] == "목동동로12길 26 3층"
     assert org["address"]["addressRegion"] == "서울특별시"
     assert org["address"]["postalCode"] == "08010"
-    assert "openingHoursSpecification" not in org  # 운영 요일 미확정 → 출력 안 함
+    ohs = org["openingHoursSpecification"]
+    assert ohs["opens"] == "13:00"
+    assert ohs["closes"] == "19:00"
+    assert ohs["dayOfWeek"] == ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
     assert org["geo"]["latitude"] == 37.5225794
 
 

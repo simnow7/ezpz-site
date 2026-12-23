@@ -28,6 +28,9 @@ DIST = ROOT / "dist"
 # 로고 팔레트(EZ 그린·PZ 블루·네이비·책 테두리 회색)에서 뽑은 카테고리 색
 CATEGORY_COLORS = ["#84b690", "#75abd9", "#1b3050", "#3c7550", "#2c6496", "#5d6878", "#a2a3a8"]
 
+# 운영 요일(한글) → schema.org dayOfWeek(영문)
+DAY_MAP = {"월": "Monday", "화": "Tuesday", "수": "Wednesday", "목": "Thursday", "금": "Friday", "토": "Saturday", "일": "Sunday"}
+
 
 def load_site() -> dict:
     with open(SITE_YAML, encoding="utf-8") as f:
@@ -243,6 +246,24 @@ def build_llms(site: dict, home: dict, full_address: str) -> str:
     return "\n".join(L) + "\n"
 
 
+def opening_hours_jsonld(site: dict) -> dict | None:
+    """site.yaml의 opening_days + hours → schema.org OpeningHoursSpecification."""
+    days = site.get("opening_days") or []
+    hours = site.get("hours") or ""
+    m = re.match(r"(\d{1,2}:\d{2})\s*~\s*(\d{1,2}:\d{2})", hours)
+    if not days or not m:
+        return None
+    day_of_week = [DAY_MAP[d] for d in days if d in DAY_MAP]
+    if not day_of_week:
+        return None
+    return {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": day_of_week,
+        "opens": m.group(1),
+        "closes": m.group(2),
+    }
+
+
 def _org_jsonld(site: dict, home: dict, site_url: str) -> dict:
     addr = site.get("address") or {}
     obj: dict = {
@@ -283,6 +304,10 @@ def _org_jsonld(site: dict, home: dict, site_url: str) -> dict:
         obj["geo"] = {"@type": "GeoCoordinates", "latitude": lat, "longitude": lng}
     except (KeyError, TypeError, ValueError):
         pass
+
+    ohs = opening_hours_jsonld(site)
+    if ohs:
+        obj["openingHoursSpecification"] = ohs
 
     if _ok(site.get("area_served")):
         obj["areaServed"] = site["area_served"]
